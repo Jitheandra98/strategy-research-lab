@@ -41,8 +41,53 @@ Real but too small to trade at one micro contract: the evening reopen drift (+0.
 - `studies/<name>/`: one folder per study, with its scripts, spec and report
 - Scripts point at data paths on the machine they were written on; the data itself is not in this repository
 
+## Research agent (`research_agent/`): a LangGraph team that tests an idea end to end
+
+Every study in this repo followed the same steps by hand: check the ledger, write a spec, code it, test it on
+development data, compare with random entries, judge against a bar fixed in advance, and only then, with a
+person's approval, open the holdout. The agent team runs those steps as a LangGraph state machine.
+
+```
+recall (ledger memory) → spec writer (LLM or offline parser) → guardrail → development test
+   → statistician (bootstrap CI, t, Deflated Sharpe vs all prior trials, random-entry placebo) → judge
+   → passes?  PAUSE for a named human approval → holdout test → report
+   → fails?   report
+```
+
+| Part | File | What it does |
+|---|---|---|
+| Memory | `research_agent/ledger.py` | Reads `IDEA_LEDGER.md`, finds earlier tests of similar ideas, counts every prior trial for the Deflated Sharpe |
+| Spec writer | `research_agent/llm.py` | OpenAI or Anthropic turns plain English into a JSON spec; the offline parser does the same without a key |
+| Guardrail | `research_agent/spec.py` | Rejects unknown rule types, out-of-range parameters and unrealistic costs, whoever wrote the spec. An idea it cannot express is refused, not guessed |
+| Engine | `research_agent/backtest.py` | Signal on bar close, entry next open, ATR stop/target, time exit, costs in R, one position at a time; random-entry placebo with the same exits |
+| Statistics | `research_agent/stats.py` | Bootstrap interval, t-statistic, Deflated Sharpe (Bailey & López de Prado) |
+| Graph | `research_agent/graph.py` | LangGraph `StateGraph` with a checkpointer and `interrupt_before=["holdout"]` |
+| Data vault | `research_agent/data.py` | The holdout cannot be read without a named approval; every attempt is logged |
+
+### First run on gold (MGC 5m resampled to 1h, development data 2023-01 → 2025-06, holdout untouched)
+| Idea | Trades | Mean R after costs | 95 % CI | Beats random entries | Verdict |
+|---|---|---|---|---|---|
+| 20-bar breakout, stop 1.5 ATR, target 3 ATR | 696 | −0.106 | [−0.204, −0.011] | 15 % | FAILS |
+| Fade the 20-bar 2-SD Bollinger band | 767 | −0.094 | [−0.189, −0.000] | 20 % | FAILS |
+| Moving-average cross 10 / 50 | 334 | −0.038 | [−0.172, +0.102] | 76 % | FAILS |
+| Follow the 6-bar move at the 13:00 open | 564 | −0.073 | [−0.178, +0.036] | 55 % | FAILS |
+| "Spike scalp with a 2 ATR target" | — | — | — | — | REFUSED: not expressible in the supported rule types |
+
+Same conclusion as the hand-run studies above, reached in seconds, with the holdout still sealed. The tests
+(15) include a planted-edge market where only the breakout has an edge: the agent passes it, pauses, and opens
+the holdout only after a name is given; on pure random walks it fails every time.
+
+```bash
+pip install -r requirements-agent.txt
+python -m research_agent.cli --data mgc5m.csv "20-bar breakout, stop 1.5 ATR target 3 ATR"
+python -m research_agent.cli --data mgc5m.csv --backend anthropic "your idea in plain English"   # needs a key
+pytest -q
+```
+Price data is not included (vendor licence).
+
 ## About
 
 Built by Jitheandra Subramaniam with AI coding agents (Claude Code), directed and reviewed by me. Part of my portfolio: [github.com/Jitheandra98](https://github.com/Jitheandra98).
 
+---
 © 2026 Jitheandra Subramaniam. All rights reserved. This code is shared for viewing; no license to copy, modify or redistribute it is granted.
