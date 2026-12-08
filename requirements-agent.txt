@@ -3,4 +3,5 @@ pandas>=2.0
 numpy>=1.26
 scipy>=1.11
 pytest>=8
-# optional LLM backends: openai, anthropic
+langchain-core>=0.3
+# optional LLM backends: langchain-openai or langchain-anthropic (for --team and real LLM runs)

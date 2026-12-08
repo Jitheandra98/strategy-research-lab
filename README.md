@@ -73,7 +73,7 @@ recall (ledger memory) → spec writer (LLM or offline parser) → guardrail →
 | Follow the 6-bar move at the 13:00 open | 564 | −0.073 | [−0.178, +0.036] | 55 % | FAILS |
 | "Spike scalp with a 2 ATR target" | — | — | — | — | REFUSED: not expressible in the supported rule types |
 
-Same conclusion as the hand-run studies above, reached in seconds, with the holdout still sealed. The tests
+Same conclusion as the hand-run studies above, reached in seconds, with the holdout still sealed. The pipeline tests
 (15) include a planted-edge market where only the breakout has an edge: the agent passes it, pauses, and opens
 the holdout only after a name is given; on pure random walks it fails every time.
 
@@ -83,6 +83,21 @@ python -m research_agent.cli --data mgc5m.csv "20-bar breakout, stop 1.5 ATR tar
 python -m research_agent.cli --data mgc5m.csv --backend anthropic "your idea in plain English"   # needs a key
 pytest -q
 ```
+### Multi-agent team with tool calling (`research_agent/team.py`, `tools.py`)
+The pipeline above is fixed: the code decides each step. The team version lets LLMs decide:
+
+```
+supervisor ──route()──▶ researcher (LLM + tools: search_ledger, run_backtest; ReAct loop)
+     ▲                       │
+     └──────────── critic (LLM, no tools: attacks the conclusion, PASS / FAIL) ──▶ FINISH
+```
+- **Tool calling:** the researcher model chooses which tool to call and with what arguments; LangGraph's `ToolNode` runs it.
+- **Guardrails by capability:** there is *no* holdout tool, so no prompt can make an agent open sealed data; every
+  spec the model writes still goes through the same validator ("REJECTED BY GUARDRAIL" comes back as the tool result).
+- **Limits:** a cap on supervisor rounds and on tool calls stops runaway loops.
+- **Tests (6) use a scripted chat model**, so routing, tool calls, the guardrail and both limits are tested without
+  an API key. A real run needs `--backend openai|anthropic --team` and a key; **it has not been run with a real model yet.**
+
 Price data is not included (vendor licence).
 
 ## About
