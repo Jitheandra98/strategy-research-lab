@@ -31,6 +31,7 @@ Pre-registered backtests of **5,668 trading-rule variants** on 2012–2026 gold 
 | The opposite of every losing rule | 78 | 0 pass; fees are paid both ways |
 | US stock factors, 1926–2026 | 7 | Only owning the market works; all 6 published factors faded after publication |
 | Trend following on 38 futures, 1981–2026 | 2 | Sharpe 0.83 over the full sample, 0.39 after publication: fails narrowly |
+| Order blocks: enter before the jump, a sweep first, or a second trade (Dec 2026) | 6 studies | None pays after costs; real blocks do about as well as random entries or shifted levels |
 | Audit of a TradingView "institutional" indicator | 2 | Its dashboard claimed profit factor 16.68; as coded, 2 of 3 signals never fire and the rest lose |
 
 Real but too small to trade at one micro contract: the evening reopen drift (+0.42 pt a day), morning momentum into the 13:30 close (t 4.8) and following morning spikes (+$1–2 a trade). Each is about the size of the $3–5 round-trip cost. Every row is in [IDEA_LEDGER.md](IDEA_LEDGER.md), with its folder.

@@ -1,0 +1,9 @@
+# My exits and the second trade (written before testing, 2026-12-29)
+My rule: a $50 stop on MGC is too small; use at least $100, personally $250; take $100, or $70. Block 32 gave two sells: (1) after price swept above and came back inside the block, because the price above was rejected; (2) after the fall broke the earlier lows, price came back up to those lows (~1780), they acted as resistance, and it fell to ~1760.
+Same blocks as sweep_first (5m, at least $5 tall, first touch). Buys are the mirror. 24 h limit, $4 cost, 1 MGC.
+Entries: A touch. B old high swept, 3m close back below. C wick past the block's far edge, then a 5m candle closes back inside: enter next minute. D second trade: nearest earlier 3m swing low (10 candles each side, last 24 h) at least 0.5 ATR below the block; a 5m candle closes below it; price moves 0.5 ATR further; first return to the level = sell there. D2 = D where two or more earlier lows sit within 0.25 ATR of the level.
+Exits: stop $100 or $250, target $70 or $100.
+Control: random minutes with the same direction mix and same exits; for A-C also moved blocks; for D also the level moved +/-0.5 ATR.
+Pass = positive after costs in both periods and better than control, t > 3. Break-even win rate for $250/$100 with cost = 72.6%, for $250/$70 = 79.4%.
+
+**Correction before reading D as my idea:** the first D rule fired on block 32 at 1784.9, 07:50, before the sweep. That is not my trade. E = the matching rule: after the block is swept and a 5m candle closes back inside, take the nearest earlier lows (last 24 h) not passed since they were made; E2 needs two of them within 0.25 ATR (block 32: 1778.7 and 1778.8). A 5m candle closes below, price goes 1 ATR further, first return to the level = sell. Same exits and controls. Written after seeing D's results, before any E result.
